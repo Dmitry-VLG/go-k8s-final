@@ -1,0 +1,41 @@
+# Draft values for prometheus-community/prometheus; validate against the selected chart.
+server:
+  persistentVolume:
+    enabled: false
+  global:
+    scrape_interval: 15s
+    evaluation_interval: 15s
+alertmanager:
+  persistence:
+    enabled: false
+prometheus-pushgateway:
+  enabled: false
+prometheus-node-exporter:
+  enabled: false
+kube-state-metrics:
+  enabled: false
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: go-service
+        rules:
+          - alert: ExcessiveAnomalies
+            expr: sum(increase(service_anomalies_total{job="go-final-service"}[1m])) > 5
+            for: 0m
+            labels:
+              severity: warning
+            annotations:
+              summary: More than five anomaly signals in one minute
+extraScrapeConfigs: |
+  - job_name: go-final-service
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: [go-final]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        action: keep
+        regex: go-service
+      - source_labels: [__meta_kubernetes_pod_container_port_name]
+        action: keep
+        regex: http

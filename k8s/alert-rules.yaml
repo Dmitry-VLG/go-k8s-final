@@ -1,0 +1,11 @@
+groups:
+  - name: go-service
+    rules:
+      - alert: ExcessiveAnomalies
+        expr: sum(increase(service_anomalies_total[1m])) > 5
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than five anomalies per minute
+          description: The number of detected CPU and RPS anomaly signals exceeded five in the past minute.

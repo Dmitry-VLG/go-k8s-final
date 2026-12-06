@@ -1,0 +1,31 @@
+# Draft values for Grafana's Helm chart. Local classroom use only.
+persistence:
+  enabled: false
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.go-final.svc.cluster.local
+        isDefault: true
+        editable: false
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: default
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+dashboards:
+  default:
+    service:
+      json: |
+        {"title":"Go service monitoring","uid":"go-service","schemaVersion":39,"version":1,"refresh":"10s","timezone":"browser","panels":[{"id":1,"title":"Requests per second","type":"timeseries","gridPos":{"x":0,"y":0,"w":12,"h":8},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum(rate(service_http_requests_total{job=\"go-final-service\",route=\"ingest\"}[1m]))","refId":"A"}]},{"id":2,"title":"HTTP latency p95 seconds","type":"timeseries","gridPos":{"x":12,"y":0,"w":12,"h":8},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"histogram_quantile(0.95, sum by (le) (rate(service_http_request_duration_seconds_bucket{job=\"go-final-service\"}[1m])))","refId":"A"}]},{"id":3,"title":"Anomaly signals per minute","type":"timeseries","gridPos":{"x":0,"y":8,"w":12,"h":8},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum by (signal) (rate(service_anomalies_total{job=\"go-final-service\"}[1m])) * 60","refId":"A"}]}]}
