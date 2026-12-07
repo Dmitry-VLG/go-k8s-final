@@ -32,7 +32,7 @@ spec:
     spec:
       containers:
         - name: go-service
-          image: go-k8s-final:dev
+          image: dkobzev/go-k8s-final:lab
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
